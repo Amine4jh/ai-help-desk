@@ -7,18 +7,12 @@ export async function findUserByEmail(email) {
   return result.rows[0];
 }
 
-export async function create(
-  first_name,
-  last_name,
-  email,
-  password_hash,
-  role,
-) {
+export async function create({ firstName, lastName, email, passwordHash }) {
   const result = await pool.query(
     `INSERT INTO users (first_name, last_name, email, password_hash, role)
-    VALUES ($1, $2, $3, $4, $5)
-    RETURNING id, first_name, last_name, email, role`,
-    [first_name, last_name, email, password_hash, role],
+    VALUES ($1, $2, $3, $4, 'customer')
+    RETURNING id, first_name AS "firstName", last_name  AS "lastName", email, role, created_at AS "createdAt", updated_at AS "updatedAt"`,
+    [firstName, lastName, email, passwordHash],
   );
   return result.rows[0];
 }
