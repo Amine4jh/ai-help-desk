@@ -1,6 +1,7 @@
 import argon2 from "argon2";
 import { AppError } from "../../errors/AppError.js";
 import * as authRepository from "./auth.repository.js";
+import { createAccessToken } from "../../utils/token.js";
 
 // Invalid error helper
 function invalid(message) {
@@ -66,4 +67,45 @@ export async function register(data) {
     }
     throw error;
   }
+}
+
+// create dummy password hash for making unknown email go through password verification
+const dummyHash = await argon2.hash("dummy-password-for-timing");
+
+export async function login(data) {
+  const { email, password } = data;
+
+  // Verify email and password
+  if (
+    typeof email !== "string" ||
+    !email.trim() ||
+    typeof password !== "string" ||
+    !password ||
+    password.length > 128
+  ) {
+    throw new AppError(
+      400,
+      "VALIDATION_ERROR",
+      "Email and password are required.",
+    );
+  }
+
+  const user = await authRepository.findUserByEmail(email.trim().toLowerCase());
+
+  // Password hash match
+  const passwordMatches = await argon2.verify(
+    user?.password_hash ?? dummyHash,
+    password,
+  );
+
+  if (!user || !passwordMatches) {
+    throw new AppError(401, "INVALID_CREDENTIALS", "Wrong email or password.");
+  }
+
+  const { password_hash, ...safeUser } = user;
+
+  return {
+    accessToken: await createAccessToken(user.id),
+    user: { ...safeUser, id: Number(user.id) },
+  };
 }
