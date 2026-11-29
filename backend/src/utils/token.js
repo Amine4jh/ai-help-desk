@@ -1,4 +1,4 @@
-import { SignJWT } from "jose";
+import { jwtVerify, SignJWT } from "jose";
 
 const { JWT_SECRET, JWT_EXPIRES_IN = "15m" } = process.env;
 
@@ -15,4 +15,12 @@ export function createAccessToken(userId) {
     .setIssuedAt()
     .setExpirationTime(JWT_EXPIRES_IN)
     .sign(secret);
+}
+
+export async function verifyAccessToken(token) {
+  const { payload } = await jwtVerify(token, secret, {
+    algorithms: ["HS256"],
+    requiredClaims: ["sub", "exp"],
+  });
+  return payload.sub;
 }
