@@ -16,3 +16,13 @@ export async function create({ firstName, lastName, email, passwordHash }) {
   );
   return result.rows[0];
 }
+
+export async function findUserById(userId) {
+  const result = await pool.query(
+    `SELECT id, first_name AS "firstName", last_name AS "lastName", email, role 
+    FROM users 
+    WHERE id = $1`,
+    [userId],
+  );
+  return result.rows[0];
+}
