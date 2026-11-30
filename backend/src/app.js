@@ -1,8 +1,12 @@
 import express from "express";
 import { pool } from "./db/pool.js";
+import authRoutes from "./modules/auth/auth.routes.js";
+import { errorHandler } from "./middleware/errorHandler.js";
 
 export const app = express();
 app.use(express.json());
+
+app.use("/api/v1/auth", authRoutes);
 
 app.get("/health", async (req, res) => {
   try {
@@ -13,3 +17,5 @@ app.get("/health", async (req, res) => {
     res.status(503).json({ status: "database unavailable" });
   }
 });
+
+app.use(errorHandler);
