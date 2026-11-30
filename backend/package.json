@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
     "migrate": "node-pg-migrate -j sql",
     "dev": "node --watch --env-file=.env src/server.js",
     "seed:admin": "node --env-file=.env src/db/seed-admin.js"
@@ -21,6 +21,8 @@
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "node-pg-migrate": "^9.0.0"
+    "node-pg-migrate": "^9.0.0",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
   }
 }
