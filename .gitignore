@@ -1,3 +1,7 @@
+# Environment variables files
 .env
+.env.*
+!.env.example
 
+# Unnecessary directories
 node_modules
